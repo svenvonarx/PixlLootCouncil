@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
+
+A safe one-click Disenchant, and corrections after an award. Everyone in the raid should update.
 
 - **Fixed: the one-click Disenchant could destroy your own item.** It used the item by its ID, and
   the game then takes any copy, an equipped one first: a master looter who owned the same wand lost
