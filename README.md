@@ -59,7 +59,11 @@ arrive.
   difference and role. Someone who answered and then left the group keeps their row, marked as left.
 - **Change an answer.** The council can click a raider's answer to change it, or to answer for
   someone who hasn't, so an item goes into the history as BiS instead of the Upgrade they clicked.
-  A star marks a changed answer, and hovering it says who changed it.
+  A star marks a changed answer, and hovering it says who changed it. The master looter can still
+  do it after the award: the history entry is corrected for everyone.
+- **Re-award.** Awarded to the wrong person? Until the item is handed over, the master looter can
+  click Award on another row (or Disenchant or Banking). After a confirmation the raid is told, the
+  history is corrected, and Loot Trades lists it for the new winner.
 - A red **Has** next to anyone who has already received the item. Hover a name to see what that
   player has received, or the item to see who already got it.
 - The session holder stages a pick per item: **Award** to a candidate, **Disenchant** to the raid's
@@ -77,7 +81,8 @@ arrive.
   buttons under Options → Responses, and everyone in the session sees the same set. Only items you
   can still get are shown: not ones whose trade time ran out.
 - **Loot Trades** lists what you're owed. **Trade** opens the trade and places the items, **Follow**
-  walks you to the other player, and items you disenchant yourself get a one-click **Disenchant**.
+  walks you to the other player, and items you disenchant yourself get a one-click **Disenchant**,
+  which only ever takes the raid's own copy, never the same item you own or have equipped.
   Below that it lists who got what in the last review, for everyone: awards are announced there
   instead of a line each in raid chat.
 

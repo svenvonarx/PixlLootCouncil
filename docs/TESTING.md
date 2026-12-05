@@ -791,6 +791,23 @@ section needs the real thing: a master looter running RCLootCouncil, and you wit
   `/plc share`, `/plc share 2026/11/05` and `/plc share nonsense` (explains the date). A player who
   awarded nothing sees "no awards of your own". Share again: the others get nothing new.
 
+### 2.30 Safe Disenchant, changing and re-awarding after the award (1.0.1)
+`luajit tests/disenchant_test.lua`, `delivery_test.lua`, `banking_test.lua` and
+`history_import_test.lua` check the rules. In game, as master looter and Enchanter:
+- **The wand:** own an item twice yourself (one equipped, one in the bags, soulbound) and collect a
+  third copy as raid loot. Award it to Disenchant, Award All, click Disenchant in Loot Trades: the
+  raid's copy is disenchanted; your equipped one and your own in the bags are untouched. Move the
+  raid's copy to another bag slot first and click: still the right one.
+- **Unsure:** `/plc additem` an item you have two tradable copies of (no tracked copy), award it to
+  Disenchant: the button does nothing and chat says it can't tell which is the raid's.
+- **Combat:** in combat the Disenchant button does nothing; after combat it works again.
+- **Answer after the award:** after Award All, click the winner's answer on the awarded item and pick
+  another: a star appears, and Loot History shows the new answer on your client and a raider's.
+- **Re-award:** on an awarded item not yet traded, click Award on another row: a question asks first.
+  Yes: raid chat gets one line, the item shows the new winner for everyone, Loot Trades lists it for
+  them and no longer for the first, and Loot History has one entry, under the new winner. Disenchant
+  and Banking do the same. On a traded item there are no buttons.
+
 ### 2.29 Third raid's feedback (1.0.0)
 `luajit tests/trades_test.lua`, `delivery_test.lua`, `banking_test.lua`, `bags_test.lua` and
 `roster_test.lua` check the rules. In game:

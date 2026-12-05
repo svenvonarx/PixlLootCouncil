@@ -4,6 +4,22 @@ local _, PLC = ...
 PLC.CHANGELOG_TEXT = [[
 # Changelog
 
+## Unreleased
+
+- **Fixed: the one-click Disenchant could destroy your own item.** It used the item by its ID, and
+  the game then takes any copy, an equipped one first: a master looter who owned the same wand lost
+  his own. The button now takes exactly the copy that was collected for the raid, found again each
+  time you click, and never an equipped item. If it can't tell which copy is the raid's, it does
+  nothing and says so. It's switched off during combat.
+- **Change an answer after the award.** The master looter can click the winner's (or anyone's)
+  answer on an awarded item in the Loot Session window and pick another. The loot history entry is
+  corrected, for everyone.
+- **Re-award.** Until an awarded item is handed over, the master looter can click Award on another
+  row, or Disenchant or Banking. After a confirmation the item goes to them instead: one line in raid
+  chat, the old history entry is replaced by a new one, and Loot Trades shows it for the new winner.
+- A Disenchant row in Loot Trades now completes once the raid's copy is gone, even if you own the
+  same item yourself.
+
 ## 1.0.0
 
 The first full release, after three raid nights of testing. Everyone in the raid should be on the
