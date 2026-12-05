@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "이 파티의 전리품 분배 방식이 담당�
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] 아이템 %d개로 전리품 세션을 시작했습니다. 전리품 응답 창을 확인하세요!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] 아이템 %d개를 분배했습니다. 누가 무엇을 받았는지는 전리품 거래 창(/plc trades)에서 볼 수 있습니다."
+L["SESSION_REAWARD_CONFIRM"] = "%s 아이템을 대신 %s님에게 줄까요? 공격대에 알리고 전리품 기록을 수정합니다."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "%s 아이템을 대신 %s님에게 보내 마력 추출할까요? 공격대에 알리고 전리품 기록을 수정합니다."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "%s 아이템을 대신 은행 보관으로 할까요? 공격대에 알리고 전리품 기록을 수정합니다."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] 변경: %s 아이템은 이제 %s님에게 갑니다."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] 변경: %s 아이템은 이제 마력 추출합니다."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] 변경: %s 아이템은 이제 은행에 보관합니다."
 
 L["COMMS_UNKNOWN_VERSION"] = "프로토콜 버전 %s 메시지를 무시했습니다 (이 클라이언트보다 최신)."
 

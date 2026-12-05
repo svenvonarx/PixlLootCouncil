@@ -574,8 +574,30 @@ menu[1].onClick()
 check("L5", changed == "1:" .. MULE .. ":" .. ACTIVE[1].key, "picking one changes that raider's answer for this item")
 Session.SetResponseFor = realSet
 Session.items[1].awarded = MULE
-check("L6", not panel:CanChangeResponses(), "not on an item that's awarded")
-Session.items[1].awarded = nil
+check("L6", panel:CanChangeResponses(), "on an awarded item, whoever ran the pass still can")
+local realOwner = Session.owner
+Session.owner = { guid = "Player-Other", name = "Other-Realm" }
+check("L7", not panel:CanChangeResponses(), "nobody else")
+Session.owner = realOwner
+
+-- Re-awarding
+local asked
+_G.StaticPopup_Show = function(name, text) asked = { name = name, text = text, dialog = {} }; return asked.dialog end
+check("W1", panel:CanReAward(), "an awarded item that isn't handed over yet can still go to someone else")
+panel:Award(ME)
+check("W2", asked and asked.name == "PIXLLOOTCOUNCIL_REAWARD" and Session.items[1].awarded == MULE, "Award on another row asks first, and changes nothing yet")
+local reawarded
+local realReAward = Session.ReAward
+Session.ReAward = function(_, idx, guid, reason) reawarded = idx .. ":" .. guid .. ":" .. reason end
+StaticPopupDialogs["PIXLLOOTCOUNCIL_REAWARD"].OnAccept(nil, asked.dialog.data)
+check("W3", reawarded == "1:" .. ME .. ":award", "confirming gives it to them")
+panel:Bank()
+StaticPopupDialogs["PIXLLOOTCOUNCIL_REAWARD"].OnAccept(nil, asked.dialog.data)
+check("W4", reawarded == "1:" .. ME .. ":bank", "Banking and Disenchant work the same way on an awarded item")
+Session.ReAward = realReAward
+Session.items[1].traded = true
+check("W5", not panel:CanReAward(), "not once it's handed over")
+Session.items[1].awarded, Session.items[1].traded = nil, nil
 LEFT[GONE] = nil
 
 -- /plc additem ----------------------------------------------------------------------------------------------

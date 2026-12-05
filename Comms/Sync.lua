@@ -237,6 +237,21 @@ function Sync:SendHistory(name, entry)
 	Protocol:Send("history", { name = name, entry = entry }, ch)
 end
 
+-- A correction to an entry this player wrote: its answer changed, or the award was taken back.
+function Sync:SendHistoryUpdate(name, entry)
+	local ch = channel()
+	if ch then
+		Protocol:Send("history_update", { name = name, entry = entry }, ch)
+	end
+end
+
+function Sync:SendHistoryDelete(name, id)
+	local ch = channel()
+	if ch then
+		Protocol:Send("history_delete", { name = name, id = id }, ch)
+	end
+end
+
 -- Holder-only: the loot council for this session (list of GUIDs), whenever it changes.
 function Sync:SendCouncil(sessionId, council)
 	local ch = channel()
@@ -295,6 +310,8 @@ Protocol:RegisterHandler("set_enchanter", function(data) PLC.Session:OnEnchanter
 Protocol:RegisterHandler("trade_complete", function(data) PLC.Session:OnTradeCompleteReceived(data) end)
 Protocol:RegisterHandler("history", function(data) PLC.History:OnHistoryReceived(data) end)
 Protocol:RegisterHandler("history_share", function(data, sender) PLC.History:OnHistoryShared(data, sender) end)
+Protocol:RegisterHandler("history_update", function(data, sender) PLC.History:OnHistoryUpdateReceived(data, sender) end)
+Protocol:RegisterHandler("history_delete", function(data, sender) PLC.History:OnHistoryDeleteReceived(data, sender) end)
 Protocol:RegisterHandler("awards", function(data)
 	if type(data) ~= "table" then
 		return

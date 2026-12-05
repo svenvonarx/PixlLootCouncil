@@ -498,10 +498,14 @@ function showDetailFor(idx)
 		detailRemoveButton:SetShown(canRemove)
 		local isHolder = PLC.Session:IsHolder()
 		local decided = item.awarded ~= nil
-		detailDisenchantButton:SetShown(active and isHolder and not decided)
-		detailBankButton:SetShown(active and isHolder and not decided)
-		layoutDetailHeader((active and (isHolder and not decided and "buttons" or "count")) or (canRemove and "remove") or nil)
-		detailVoteCountText:SetShown(active)
+		-- Awarded and not handed over yet: whoever ran the pass can still send it to the Enchanter
+		-- or the bank instead (UI/VotingFrame.lua:CanReAward), in a pass or after it.
+		local reaward = decided and not item.traded and PLC.Session:IsOwner()
+		local buttons = (active and isHolder and not decided) or reaward
+		detailDisenchantButton:SetShown(buttons)
+		detailBankButton:SetShown(buttons)
+		layoutDetailHeader((buttons and "buttons") or (active and "count") or (canRemove and "remove") or nil)
+		detailVoteCountText:SetShown(active or buttons)
 		detailContainer:Show()
 		votingPanel:ShowItem(idx)
 	else

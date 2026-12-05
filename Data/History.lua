@@ -57,7 +57,8 @@ end
 -- The winner's response, as RC stores it: display text, NUMERIC id (RC's response ids are button
 -- indices) and color {r, g, b, a}. Returns nil when the winner never responded.
 local function winnerResponse(idx, winnerGuid)
-	local responses = PLC.Session.responses[idx]
+	-- The votes the item was awarded on, when the pass that held them is over (a re-award).
+	local responses = PLC.Session.VotesFor and PLC.Session:VotesFor(idx) or PLC.Session.responses[idx]
 	local r = responses and responses[winnerGuid]
 	if not r or not r.response then
 		return nil
@@ -204,8 +205,109 @@ function History:RecordAward(item, winnerGuid, reason)
 
 	local name = normalizeName(winnerEntry.name)
 	insertEntry(name, entry)
+	-- Where to find it again, to correct it (UpdateAwardResponse) or take it back (RemoveAward).
+	item.historyName, item.historyId = name, entry.id
 	PLC.Comms.Sync:SendHistory(name, entry)
 	self:notifyFrame()
+end
+
+-- The history entry an awarded session item wrote: by where RecordAward noted it, or, for an award
+-- from before that, the newest entry this player wrote for that item. Returns name, entry.
+function History:FindAwardEntry(item)
+	local db = self:GetDB()
+	if item.historyName and item.historyId then
+		for _, entry in ipairs(db[item.historyName] or {}) do
+			if entry.id == item.historyId then
+				return item.historyName, entry
+			end
+		end
+		return nil
+	end
+	local me = normalizeName(UnitName("player"))
+	local bestName, best
+	for name, list in pairs(db) do
+		if type(list) == "table" then
+			for _, entry in ipairs(list) do
+				if entry.lootWon == item.link and entry.owner and normalizeName(entry.owner) == me then
+					if not best or History.EntryEpoch(entry) > History.EntryEpoch(best) then
+						bestName, best = name, entry
+					end
+				end
+			end
+		end
+	end
+	return bestName, best
+end
+
+-- The master looter changed the winner's answer after the award: the entry says the new one, here
+-- and for everyone.
+function History:UpdateAwardResponse(item, winnerGuid)
+	local name, entry = self:FindAwardEntry(item)
+	if not entry then
+		return false
+	end
+	local response, responseID, color, note = winnerResponse(item.idx, winnerGuid)
+	if not response then
+		return false
+	end
+	entry.response, entry.responseID, entry.color, entry.note = response, responseID, color, note
+	entry.isAwardReason = false
+	PLC.Comms.Sync:SendHistoryUpdate(name, entry)
+	self:notifyFrame()
+	return true
+end
+
+-- The award is taken back (the item goes to someone else): its entry goes, here and for everyone.
+function History:RemoveAward(item)
+	local name, entry = self:FindAwardEntry(item)
+	item.historyName, item.historyId = nil, nil
+	if not entry then
+		return false
+	end
+	local id = entry.id
+	self:DeleteEntry(name, entry)
+	PLC.Comms.Sync:SendHistoryDelete(name, id)
+	return true
+end
+
+local function sameName(a, b)
+	return type(a) == "string" and type(b) == "string" and normalizeName(a) == normalizeName(b)
+end
+
+-- Only from whoever wrote the entry: nobody else can change or remove it.
+function History:OnHistoryUpdateReceived(data, sender)
+	if type(data) ~= "table" or type(data.name) ~= "string" or type(data.entry) ~= "table" or not data.entry.id
+		or not sameName(data.entry.owner, sender) then
+		return
+	end
+	local list = self:GetDB()[normalizeName(data.name)]
+	for i, entry in ipairs(list or {}) do
+		if entry.id == data.entry.id then
+			if sameName(entry.owner, sender) then
+				list[i] = data.entry
+				self:notifyFrame()
+			end
+			return
+		end
+	end
+	if insertEntry(normalizeName(data.name), data.entry) then
+		self:notifyFrame()
+	end
+end
+
+function History:OnHistoryDeleteReceived(data, sender)
+	if type(data) ~= "table" or type(data.name) ~= "string" or not data.id then
+		return
+	end
+	local name = normalizeName(data.name)
+	for _, entry in ipairs(self:GetDB()[name] or {}) do
+		if entry.id == data.id then
+			if sameName(entry.owner, sender) then
+				self:DeleteEntry(name, entry)
+			end
+			return
+		end
+	end
 end
 
 function History:OnHistoryReceived(data)

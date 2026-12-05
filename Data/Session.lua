@@ -1223,37 +1223,108 @@ function Session:OnResponseReceived(data)
 		return
 	end
 	rememberVoter(data.guid)
-	self.responses[data.idx] = self.responses[data.idx] or {}
-	self.responses[data.idx][data.guid] = { response = data.response, note = data.note, editedBy = data.editedBy }
+	local answer = { response = data.response, note = data.note, editedBy = data.editedBy }
+	local item = self.items[data.idx]
+	if item and item.awarded and (item.votes or not self.responses[data.idx]) then
+		-- An answer changed after the award: into the votes it was awarded on, which a later pass
+		-- doesn't hold anymore.
+		item.votes = item.votes or {}
+		item.votes[data.guid] = answer
+		if self.responses[data.idx] then
+			self.responses[data.idx][data.guid] = answer
+		end
+	else
+		self.responses[data.idx] = self.responses[data.idx] or {}
+		self.responses[data.idx][data.guid] = answer
+	end
 	self:notifyVotingFrame(data.idx, data.guid)
 end
 
 -- The council corrects a raider's answer, or gives one for them: BiS recorded as BiS, not as the
 -- Upgrade they clicked, in the grid and in the loot history. Their note stays. Sent as an answer
 -- from that raider, marked with who changed it, which every version understands.
+-- Once the item is awarded, only whoever ran that pass can still do it (the master looter), at any
+-- time: the winner's history entry then says the new answer too.
 function Session:SetResponseFor(idx, guid, response)
 	local item = self.items[idx]
-	if self.state ~= "active" or not item or item.awarded or not guid or not response then
+	if not item or not guid or not response then
 		return false
 	end
-	if not (self:IsHolder() or self:IsCouncilMember()) then
+	if item.awarded then
+		if not self:IsOwner() then
+			return false
+		end
+	elseif self.state ~= "active" or not (self:IsHolder() or self:IsCouncilMember()) then
 		return false
 	end
-	local existing = self.responses[idx] and self.responses[idx][guid]
+	local votes = self:VotesFor(idx)
+	local existing = votes and votes[guid]
 	if existing and existing.response == response then
 		return false
 	end
 	local note = existing and existing.note
 	local editedBy = PLC.Roster:ShortName(UnitName("player"))
+	local answer = { response = response, note = note, editedBy = editedBy }
 	rememberVoter(guid)
-	self.responses[idx] = self.responses[idx] or {}
-	self.responses[idx][guid] = { response = response, note = note, editedBy = editedBy }
+	if item.awarded then
+		-- The votes it was awarded on (and the running pass's, if that's still them).
+		item.votes = item.votes or self.responses[idx] or {}
+		item.votes[guid] = answer
+		if self.responses[idx] then
+			self.responses[idx][guid] = answer
+		end
+	else
+		self.responses[idx] = self.responses[idx] or {}
+		self.responses[idx][guid] = answer
+	end
 	PLC.Comms.Sync:SendResponse(self.sessionId, idx, guid, response, note, editedBy)
-	if self:IsHolder() then
+	if item.awarded == guid and (item.awardReason or "award") == "award" and not self.preview then
+		PLC.History:UpdateAwardResponse(item, guid)
+	end
+	if self:IsHolder() or self.isCollector then
 		persist()
 	end
 	self:notifyVotingFrame(idx, guid)
 	self:notifyLootFrame()
+	return true
+end
+
+-- The master looter gives an awarded item to someone else after all (or to the Enchanter, or the
+-- bank), as long as it hasn't been handed over. The old award's history entry goes and a new one is
+-- written, everyone's windows follow, and Loot Trades lists it for the new winner.
+function Session:ReAward(idx, winnerGuid, reason)
+	local item = self.items[idx]
+	reason = reason or "award"
+	if not item or not item.awarded or item.traded or not self:IsOwner() then
+		return false
+	end
+	if item.awarded == winnerGuid and (item.awardReason or "award") == reason then
+		return false
+	end
+	local winnerEntry = PLC.Roster:GetKnown(winnerGuid)
+	if not winnerEntry then
+		print(L["CHAT_PREFIX"] .. L["SESSION_AWARD_UNKNOWN_WINNER"])
+		return false
+	end
+	if not self.preview then
+		PLC.History:RemoveAward(item)
+	end
+	item.awarded = winnerGuid
+	item.awardReason = reason
+	item.winnerName, item.winnerClass = winnerEntry.name, winnerEntry.class
+	item.awardedAt = time()
+	persist()
+	PLC.Comms.Sync:SendAward(self.sessionId, item.idx, winnerGuid, reason)
+	PLC.Loot.Announce:AnnounceReAward(item.link, PLC.Roster:ShortName(winnerEntry.name), reason)
+	if not self.preview then
+		PLC.History:RecordAward(item, winnerGuid, reason)
+	end
+	if reason == "bank" or (reason == "award" and winnerGuid == UnitGUID("player")) then
+		self:MarkItemTraded(idx)
+	end
+	self:notifyVotingFrame(item.idx)
+	self:notifySessionFrame()
+	self:notifyTradeFrame()
 	return true
 end
 

@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "O método de saque deste grupo não é Mestre do 
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Sessão de saque iniciada com %d item(ns). Veja sua janela Resposta de saque!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d item(ns) concedido(s). Quem recebeu o quê está na janela Negociações de saque (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "Dar %s para %s em vez disso? A raide é avisada e o histórico de saque é corrigido."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "Enviar %s para %s desencantar em vez disso? A raide é avisada e o histórico de saque é corrigido."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "Guardar %s como Banco em vez disso? A raide é avisada e o histórico de saque é corrigido."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Mudança: %s agora vai para %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Mudança: %s agora vai para desencantar."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Mudança: %s agora vai para o banco."
 
 L["COMMS_UNKNOWN_VERSION"] = "Mensagem ignorada com versão de protocolo %s (mais nova do que este cliente entende)."
 

@@ -596,7 +596,33 @@ as(holder, function() holder.Session:SetResponseFor(2, cy.guid, "OS") end)
 advance(2)
 check("V6", di.Session.responses[2][cy.guid].response == "OS", "the council can also answer for someone who hasn't")
 award(1, bo); awardAll()
-check("V7", not as(holder, function() return holder.Session:SetResponseFor(1, bo.guid, "UPGRADE") end), "not once the item is awarded")
+advance(3)
+check("V7", not as(cy, function() return cy.Session:SetResponseFor(1, bo.guid, "UPGRADE") end), "once the item is awarded, nobody but the master looter")
+check("V8", as(holder, function() return holder.Session:SetResponseFor(1, bo.guid, "OS") end), "the master looter still can, after the award")
+advance(2)
+check("V9", di.Session.items[1].votes[bo.guid].response == "OS" and di.Session.items[1].votes[bo.guid].editedBy == "Holder",
+	"and everyone looking back at the item sees it")
+-- A later pass doesn't hold those votes anymore: the change still lands on the item.
+as(holder, function()
+	holder.Session:ApplyItems({ [3] = { idx = 3, itemString = "item:1003", quality = 4 } })
+	holder.Session.nextIdx = 4
+	holder.Session:Start()
+end)
+advance(2)
+as(holder, function() holder.Session:SetResponseFor(1, bo.guid, "BIS") end)
+advance(2)
+check("V10", di.Session.items[1].votes[bo.guid].response == "BIS" and di.Session.responses[1] == nil,
+	"also once the next pass is running, without touching that pass's own answers")
+
+-- Awarded to the wrong person ------------------------------------------------------------------------------------
+check("W1", not as(cy, function() return cy.Session:ReAward(1, cy.guid, "award") end), "only the master looter can give an awarded item to someone else")
+check("W2", as(holder, function() return holder.Session:ReAward(1, cy.guid, "award") end), "the master looter can, while it isn't handed over")
+advance(2)
+check("W3", everyone(function(r) return r.Session.items[1].awarded == cy.guid end) and holder.Session.items[1].winnerName == "Cy-Realm",
+	"and everyone sees the new winner")
+check("W4", not as(holder, function() return holder.Session:ReAward(1, cy.guid, "award") end), "the same winner again changes nothing")
+as(holder, function() holder.Session:MarkItemTraded(1) end)
+check("W5", not as(holder, function() return holder.Session:ReAward(1, di.guid, "award") end), "once it's handed over it stays where it is")
 
 -- What it costs ------------------------------------------------------------------------------------------------
 check("D25", holder.PLC.db.profile.sessionHeartbeatSeconds == 10, "heartbeats every 10 seconds by default, so a repair takes about 20")

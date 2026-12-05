@@ -29,6 +29,8 @@ local BULK_COMMANDS = {
 	session_sync_data = true,
 	history_share = true,
 	history = true,
+	history_update = true,
+	history_delete = true,
 	gear = true,
 	profession = true,
 }

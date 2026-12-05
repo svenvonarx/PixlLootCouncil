@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "当前队伍的分配方式不是队长分配，P
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] 分配会话已开始，共 %d 件物品，请查看战利品回应窗口！"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] 已分配 %d 件物品。谁得到了什么，请看战利品交易窗口（/plc trades）。"
+L["SESSION_REAWARD_CONFIRM"] = "改为把 %s 给 %s 吗？会通知团队，并更正战利品历史。"
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "改为把 %s 交给 %s 分解吗？会通知团队，并更正战利品历史。"
+L["SESSION_REAWARD_BANK_CONFIRM"] = "改为把 %s 存入银行吗？会通知团队，并更正战利品历史。"
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] 变更：%s 现在归 %s。"
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] 变更：%s 现在改为分解。"
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] 变更：%s 现在改为存入银行。"
 
 L["COMMS_UNKNOWN_VERSION"] = "已忽略协议版本 %s 的消息（比此客户端更新）。"
 

@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "Die Plündermethode dieser Gruppe ist nicht Plün
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Beutesitzung mit %d Gegenstand/Gegenständen gestartet. Schau in dein Fenster Beuteantwort!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d Gegenstand/Gegenstände vergeben. Wer was bekommen hat, steht im Fenster Beutehandel (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "%s stattdessen an %s geben? Der Schlachtzug wird informiert und der Beuteverlauf berichtigt."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "%s stattdessen an %s zum Entzaubern geben? Der Schlachtzug wird informiert und der Beuteverlauf berichtigt."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "%s stattdessen als Bank behalten? Der Schlachtzug wird informiert und der Beuteverlauf berichtigt."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Änderung: %s geht jetzt an %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Änderung: %s wird jetzt entzaubert."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Änderung: %s geht jetzt in die Bank."
 
 L["COMMS_UNKNOWN_VERSION"] = "Nachricht mit Protokollversion %s ignoriert (neuer, als dieser Client versteht)."
 

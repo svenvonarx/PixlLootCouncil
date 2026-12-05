@@ -96,6 +96,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "This group's loot method isn't Master Loot -- Pix
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Loot session started with %d item(s) -- check your Loot Response window!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d item(s) awarded. Who got what is in the Loot Trades window (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "Give %s to %s instead? The raid is told, and the loot history is corrected."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "Send %s to %s to disenchant instead? The raid is told, and the loot history is corrected."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "Keep %s as Banking instead? The raid is told, and the loot history is corrected."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Change: %s now goes to %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Change: %s now goes to disenchant."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Change: %s now goes to the bank."
 
 L["COMMS_UNKNOWN_VERSION"] = "Ignored a message using protocol version %s (newer than this client understands)."
 

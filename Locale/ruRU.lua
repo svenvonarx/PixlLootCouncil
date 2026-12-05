@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "В этой группе добычу распр�
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Начата сессия добычи, предметов: %d. Проверьте окно ответа на добычу!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] Выдано предметов: %d. Кто что получил, видно в окне обменов добычи (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "Отдать %s игроку %s вместо этого? Рейд получит сообщение, история добычи будет исправлена."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "Отправить %s игроку %s на распыление вместо этого? Рейд получит сообщение, история добычи будет исправлена."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "Оставить %s в банке вместо этого? Рейд получит сообщение, история добычи будет исправлена."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Изменение: %s теперь получает %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Изменение: %s теперь идёт на распыление."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Изменение: %s теперь идёт в банк."
 
 L["COMMS_UNKNOWN_VERSION"] = "Пропущено сообщение с версией протокола %s (новее, чем понимает этот клиент)."
 

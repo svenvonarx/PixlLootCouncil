@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "El método de botín de este grupo no es Maestro 
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Sesión de botín iniciada con %d objeto(s). ¡Mira tu ventana Respuesta de botín!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d objeto(s) asignado(s). Quién recibió qué está en la ventana Comercio de botín (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "¿Dar %s a %s en su lugar? Se avisa a la banda y se corrige el historial de botín."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "¿Enviar %s a %s para desencantar en su lugar? Se avisa a la banda y se corrige el historial de botín."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "¿Guardar %s como Banco en su lugar? Se avisa a la banda y se corrige el historial de botín."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Cambio: %s ahora es para %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Cambio: %s ahora va a desencantar."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Cambio: %s ahora va al banco."
 
 L["COMMS_UNKNOWN_VERSION"] = "Mensaje ignorado con versión de protocolo %s (más nueva de lo que entiende este cliente)."
 

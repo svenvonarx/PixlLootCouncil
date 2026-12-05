@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "Le mode de butin de ce groupe n'est pas Responsab
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Session de butin lancée avec %d objet(s). Regardez votre fenêtre Réponse au butin !"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d objet(s) attribué(s). Qui a reçu quoi est dans la fenêtre Échanges de butin (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "Donner %s à %s à la place ? Le raid est prévenu et l'historique du butin est corrigé."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "Envoyer %s à %s pour désenchanter à la place ? Le raid est prévenu et l'historique du butin est corrigé."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "Garder %s en Banque à la place ? Le raid est prévenu et l'historique du butin est corrigé."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Changement : %s va maintenant à %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Changement : %s part maintenant au désenchantement."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Changement : %s va maintenant à la banque."
 
 L["COMMS_UNKNOWN_VERSION"] = "Message ignoré avec la version de protocole %s (plus récente que ce client)."
 

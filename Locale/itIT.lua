@@ -86,6 +86,12 @@ L["LOOT_METHOD_NOT_MASTER"] = "Il metodo di bottino di questo gruppo non è Resp
 
 L["ANNOUNCE_SESSION_START"] = "[PixlLootCouncil] Sessione di bottino avviata con %d oggetto/i. Guarda la finestra Risposta al bottino!"
 L["ANNOUNCE_AWARDS"] = "[PixlLootCouncil] %d oggetto/i assegnato/i. Chi ha ricevuto cosa è nella finestra Scambi del bottino (/plc trades)."
+L["SESSION_REAWARD_CONFIRM"] = "Dare %s a %s invece? L'incursione viene avvisata e la cronologia del bottino corretta."
+L["SESSION_REAWARD_DISENCHANT_CONFIRM"] = "Mandare %s a %s da disincantare invece? L'incursione viene avvisata e la cronologia del bottino corretta."
+L["SESSION_REAWARD_BANK_CONFIRM"] = "Tenere %s come Banca invece? L'incursione viene avvisata e la cronologia del bottino corretta."
+L["ANNOUNCE_REAWARD"] = "[PixlLootCouncil] Modifica: %s ora va a %s."
+L["ANNOUNCE_REAWARD_DISENCHANT"] = "[PixlLootCouncil] Modifica: %s ora va al disincantamento."
+L["ANNOUNCE_REAWARD_BANK"] = "[PixlLootCouncil] Modifica: %s ora va in banca."
 
 L["COMMS_UNKNOWN_VERSION"] = "Messaggio ignorato con versione di protocollo %s (più recente di questo client)."
 

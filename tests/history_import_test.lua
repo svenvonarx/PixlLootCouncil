@@ -167,5 +167,46 @@ History:OnHistoryShared("nonsense", "Brukt")
 History:OnHistoryShared({ entries = { "nonsense" } }, "Brukt")
 check("R5", #printed == 0, "nothing new, or nonsense: nothing happens")
 
+-- Correcting an award ------------------------------------------------------------------------------------------
+-- The master looter changes the winner's answer after the award, or gives the item to someone else.
+local corrections = {}
+PLC.Comms.Sync = {
+	SendHistoryUpdate = function(_, name, e) corrections[#corrections + 1] = { kind = "update", name = name, entry = e } end,
+	SendHistoryDelete = function(_, name, id) corrections[#corrections + 1] = { kind = "delete", name = name, id = id } end,
+}
+PLC.Responses = { GetActive = function()
+	return { { key = "BIS", text = "BiS", color = { r = 0, g = 1, b = 0 } }, { key = "UPGRADE", text = "Upgrade", color = { r = 0, g = 0, b = 1 } } }
+end }
+PLC.Session.VotesFor = function() return { ["guid-bo"] = { response = "BIS", note = "tier" } } end
+PLC.lootDB.factionrealm = {}
+History:InsertEntry("Bo-Realm", entry("7-1", { lootWon = "[Legs]", owner = "Brukt-Realm", response = "Upgrade", responseID = 2 }))
+local legs = { idx = 1, link = "[Legs]", historyName = "Bo-Realm", historyId = "7-1" }
+check("U1", History:UpdateAwardResponse(legs, "guid-bo"), "the winner's answer changed after the award")
+local stored = History:GetDB()["Bo-Realm"][1]
+check("U2", stored.response == "BiS" and stored.responseID == 1 and stored.note == "tier", "the history entry now says BiS, with the note")
+check("U3", corrections[1] and corrections[1].kind == "update" and corrections[1].entry.id == "7-1", "and the correction goes to everyone")
+
+local older = { idx = 2, link = "[Legs]" } -- awarded before the addon noted which entry it wrote
+local name, found = History:FindAwardEntry(older)
+check("U4", name == "Bo-Realm" and found.id == "7-1", "an award from an older version is found by item and master looter")
+
+check("U5", History:RemoveAward(legs) and History:GetDB()["Bo-Realm"] == nil and legs.historyId == nil, "taking an award back removes its entry")
+check("U6", corrections[2] and corrections[2].kind == "delete" and corrections[2].id == "7-1", "for everyone")
+
+-- On the other clients: only whoever wrote the entry can correct it.
+PLC.lootDB.factionrealm = { ["Bo-Realm"] = { entry("7-1", { lootWon = "[Legs]", owner = "Brukt-Realm", response = "Upgrade" }) } }
+local fixed = entry("7-1", { lootWon = "[Legs]", owner = "Brukt-Realm", response = "BiS" })
+History:OnHistoryUpdateReceived({ name = "Bo-Realm", entry = entry("7-1", { lootWon = "[Legs]", owner = "Mallory-Realm", response = "Hacked" }) }, "Mallory")
+History:OnHistoryUpdateReceived({ name = "Bo-Realm", entry = fixed }, "Mallory")
+check("U7", History:GetDB()["Bo-Realm"][1].response == "Upgrade", "a correction from anyone else is ignored")
+History:OnHistoryUpdateReceived({ name = "Bo-Realm", entry = fixed }, "Brukt")
+check("U8", History:GetDB()["Bo-Realm"][1].response == "BiS" and #History:GetDB()["Bo-Realm"] == 1, "the master looter's replaces the entry")
+History:OnHistoryDeleteReceived({ name = "Bo-Realm", id = "7-1" }, "Mallory")
+check("U9", History:GetDB()["Bo-Realm"] ~= nil, "nobody else can remove it either")
+History:OnHistoryDeleteReceived({ name = "Bo-Realm", id = "7-1" }, "Brukt-Realm")
+check("U10", History:GetDB()["Bo-Realm"] == nil, "the master looter's removal does")
+History:OnHistoryDeleteReceived("nonsense", "Brukt")
+History:OnHistoryUpdateReceived({ name = "Bo-Realm" }, "Brukt")
+
 out(string.format("\n%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

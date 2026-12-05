@@ -229,9 +229,49 @@ function Panel:Award(guid)
 	if not self.currentIdx then
 		return
 	end
+	if self:CanReAward() then
+		self:ConfirmReAward(guid, "award")
+		return
+	end
 	PLC.Session:SetPreAward(self.currentIdx, guid, "award")
 	PLC.UI.SessionFrame:AdvanceToNextItem()
 end
+
+-- An awarded item that hasn't been handed over yet can still go to someone else, by whoever ran
+-- that pass (Session:ReAward).
+function Panel:CanReAward()
+	local item = self.currentIdx and PLC.Session.items[self.currentIdx]
+	return item ~= nil and item.awarded ~= nil and not item.traded and PLC.Session:IsOwner()
+end
+
+-- Asks first: unlike a staged pick, this is final at once, and tells the whole raid.
+function Panel:ConfirmReAward(guid, reason)
+	local idx = self.currentIdx
+	local item = idx and PLC.Session.items[idx]
+	local winner = PLC.Roster:GetKnown(guid)
+	if not item or not winner then
+		return
+	end
+	local key = reason == "disenchant" and "SESSION_REAWARD_DISENCHANT_CONFIRM" or (reason == "bank" and "SESSION_REAWARD_BANK_CONFIRM") or "SESSION_REAWARD_CONFIRM"
+	local dialog = StaticPopup_Show("PIXLLOOTCOUNCIL_REAWARD", string.format(L[key], item.link or "?", PLC.Roster:ShortName(winner.name)))
+	if dialog then
+		dialog.data = { idx = idx, guid = guid, reason = reason }
+	end
+end
+
+StaticPopupDialogs["PIXLLOOTCOUNCIL_REAWARD"] = {
+	text = "%s", -- the whole question, see ConfirmReAward
+	button1 = YES,
+	button2 = NO,
+	OnAccept = function(_, data)
+		if data then
+			PLC.Session:ReAward(data.idx, data.guid, data.reason)
+		end
+	end,
+	timeout = 0,
+	whileDead = true,
+	hideOnEscape = true,
+}
 
 -- Stages to the current Enchanter (Session:GetEnchanterGuid() -- the explicit pick, or the
 -- alphabetically-first roster member as a default) rather than to whichever row's button was
@@ -247,6 +287,10 @@ function Panel:Disenchant()
 	if not enchanterGuid then
 		return
 	end
+	if self:CanReAward() then
+		self:ConfirmReAward(enchanterGuid, "disenchant")
+		return
+	end
 	PLC.Session:SetPreAward(self.currentIdx, enchanterGuid, "disenchant")
 	PLC.UI.SessionFrame:AdvanceToNextItem()
 end
@@ -254,6 +298,10 @@ end
 -- Stages to the holder, who keeps the item. Only they get this button, like Disenchant.
 function Panel:Bank()
 	if not self.currentIdx then
+		return
+	end
+	if self:CanReAward() then
+		self:ConfirmReAward(UnitGUID("player"), "bank")
 		return
 	end
 	PLC.Session:SetPreAward(self.currentIdx, UnitGUID("player"), "bank")
@@ -276,12 +324,18 @@ function Panel:updateStageButtons()
 	updateStageButton(self.bankButton, reason == "bank", L["VOTINGFRAME_BANKING"])
 end
 
--- The council, on an item that's still to be decided in a running session.
+-- The council, on an item that's still to be decided in a running session. On an awarded item,
+-- whoever ran that pass, at any time: the history entry follows (Session:SetResponseFor).
 function Panel:CanChangeResponses()
 	local Session = PLC.Session
 	local item = self.currentIdx and Session.items[self.currentIdx]
-	return item ~= nil and not item.awarded and Session.state == "active"
-		and (Session:IsHolder() or Session:IsCouncilMember()) and true or false
+	if not item then
+		return false
+	end
+	if item.awarded then
+		return Session:IsOwner() and true or false
+	end
+	return Session.state == "active" and (Session:IsHolder() or Session:IsCouncilMember()) and true or false
 end
 
 -- The session's answers as a menu, for changing `guid`'s answer on the item shown.
@@ -629,11 +683,16 @@ function VotingFrame.CreatePanel(parent, header, disenchantButton, bankButton)
 			update = function(button, rowData)
 				-- Only the session holder awards. Everyone else on the council sees the holder's
 				-- staged pick (broadcast via Session:SetPreAward) but no button. Once it's awarded,
-				-- nobody gets a button: the winner's row says so instead.
+				-- the winner's row says so instead, and whoever ran the pass keeps a button on the
+				-- other rows while the item isn't handed over: to give it to someone else after all.
 				local isHolder = PLC.Session:IsHolder()
 				local item = PLC.Session.items[self.currentIdx or 0]
 				local decided = item and item.awarded
-				button:SetShown(isHolder and not decided)
+				if decided then
+					button:SetShown(self:CanReAward() and not rowData.awardedTo)
+				else
+					button:SetShown(isHolder)
+				end
 				if decided then
 					button.stagedLabel:SetText(rowData.awardedTo and L[AWARDED_LABELS[rowData.awardedTo] or AWARDED_LABELS.award] or "")
 					button.stagedLabel:SetShown(rowData.awardedTo ~= nil)

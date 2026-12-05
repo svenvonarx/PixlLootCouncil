@@ -79,6 +79,20 @@ function Announce:AnnounceSessionStart(items)
 	post(string.format(L["ANNOUNCE_SESSION_START"], count), channel)
 end
 
+-- An award changed afterwards (Session:ReAward): one line, from whoever ran that pass, which is over
+-- by then.
+function Announce:AnnounceReAward(link, winnerName, reason)
+	if not (PLC.Session:IsOwner() and PLC.db.profile.announce.award) then
+		return
+	end
+	local channel = self:GetChannel()
+	if not channel then
+		return
+	end
+	local key = reason == "disenchant" and "ANNOUNCE_REAWARD_DISENCHANT" or (reason == "bank" and "ANNOUNCE_REAWARD_BANK") or "ANNOUNCE_REAWARD"
+	post(string.format(L[key], link or "?", winnerName or "?"), channel)
+end
+
 -- One line for a whole Award All. Who got what is in everyone's Loot Trades window
 -- (UI/TradeFrame.lua): a line per item took a second each to leave, 40 seconds of raid chat for a
 -- night's loot, and the server dropped some when they went faster.
