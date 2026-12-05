@@ -121,6 +121,7 @@ L["TRADETIME_REMINDER"] = "%s só pode ser negociado por mais %s. Entregue-o log
 L["BAGS_ITEM_GONE"] = "%s saiu das suas bolsas sem ter sido concedido, então não está mais na sessão de saque."
 L["BAGS_ITEM_LISTED_TWICE"] = "%s aparecia mais vezes do que está nas suas bolsas, então a cópia a mais saiu da sessão de saque."
 L["TRADE_NO_TRADABLE"] = "Nenhum %s negociável nas bolsas. Arraste-o à mão para a janela de negociação."
+L["TRADE_DISENCHANT_UNSURE"] = "Não dá para saber qual %s nas suas bolsas é o da raide, então o botão não faz nada. Desencante manualmente."
 
 L["VOTINGFRAME_AWARD"] = "Entregar"
 L["VOTINGFRAME_DISENCHANT"] = "Desencantar"

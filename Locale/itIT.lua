@@ -121,6 +121,7 @@ L["TRADETIME_REMINDER"] = "%s è scambiabile solo per altri %s. Assegnalo e cons
 L["BAGS_ITEM_GONE"] = "%s ha lasciato le tue borse senza essere stato assegnato, quindi non è più nella sessione di bottino."
 L["BAGS_ITEM_LISTED_TWICE"] = "%s compariva più volte di quante sia nelle tue borse, quindi la copia in più non è più nella sessione di bottino."
 L["TRADE_NO_TRADABLE"] = "Nessun %s scambiabile nelle borse. Trascinalo a mano nella finestra di scambio."
+L["TRADE_DISENCHANT_UNSURE"] = "Non si capisce quale %s nelle tue borse sia quello dell'incursione, quindi il pulsante non fa nulla. Disincantalo a mano."
 
 L["VOTINGFRAME_AWARD"] = "Assegna"
 L["VOTINGFRAME_DISENCHANT"] = "Disincanta"

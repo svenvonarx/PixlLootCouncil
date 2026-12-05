@@ -131,6 +131,7 @@ L["TRADETIME_REMINDER"] = "%s can only be traded for %s more -- award and hand i
 L["BAGS_ITEM_GONE"] = "%s left your bags without being awarded, so it's no longer in the loot session."
 L["BAGS_ITEM_LISTED_TWICE"] = "%s was listed more often than it's in your bags, so the extra copy is gone from the loot session."
 L["TRADE_NO_TRADABLE"] = "No tradable %s found in your bags -- drag it into the trade window manually."
+L["TRADE_DISENCHANT_UNSURE"] = "Can't tell which %s in your bags is the raid's, so the button does nothing. Disenchant it by hand."
 
 L["VOTINGFRAME_AWARD"] = "Award"
 L["VOTINGFRAME_DISENCHANT"] = "Disenchant"

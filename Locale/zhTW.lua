@@ -121,6 +121,7 @@ L["TRADETIME_REMINDER"] = "%s 只能再交易 %s，請儘快分配並交出。"
 L["BAGS_ITEM_GONE"] = "%s 未經分配就離開了你的背包，因此已不在分配中。"
 L["BAGS_ITEM_LISTED_TWICE"] = "%s 在清單中出現的次數多於你背包中的數量，因此多餘的一份已從分配中移除。"
 L["TRADE_NO_TRADABLE"] = "背包中沒有可交易的 %s，請手動拖入交易視窗。"
+L["TRADE_DISENCHANT_UNSURE"] = "無法確定你背包中哪一件 %s 是團隊的，因此按鈕不會執行任何動作。請手動分解。"
 
 L["VOTINGFRAME_AWARD"] = "分配"
 L["VOTINGFRAME_DISENCHANT"] = "分解"

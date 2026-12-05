@@ -25,30 +25,91 @@ local function itemIDFromItemString(itemString)
 	return itemString and tonumber(itemString:match("item:(%d+)"))
 end
 
--- Wires UI/TradeFrame.lua's one-click "Disenchant" button for a specific item, the same
--- /cast + /use macro sequence any manually-written disenchant macro already uses -- the standard,
--- documented, taint-safe way to do this (see UI/Widgets/Button.lua:createActionButton's own
--- comment for why this goes through a macro at all instead of calling CastSpellByName/
--- UseContainerItem directly). `/use item:<id>` lets Blizzard's own macro engine find the item
--- wherever it currently is (equipped or any bag slot) instead of this file tracking bag/slot
--- itself. Re-applied on every UI refresh since DataTable recycles row widgets across different
--- items, not created fresh per row. Skipped entirely during combat lockdown -- a secure frame's
--- attributes can't be changed then; leaving the button's previous macrotext in place is safer
--- than erroring, and disenchanting is essentially never time-critical mid-fight anyway.
+-- The bag slot holding the raid's copy of a session item, or nil when that can't be told for sure.
+-- The copy this addon tracked when the item was collected (its GUID) is that copy and no other. A
+-- master looter can own the same item themselves, equipped or in the bags: "use item by ID", which
+-- the Disenchant button did before, takes any copy, an equipped one first, and destroyed a master
+-- looter's own wand that way. Without a tracked copy (one that joined a stack), only a single
+-- copy in the bags that can still be traded is taken for the raid's: the master looter's own is
+-- soulbound, with no trade time left. Never an equipped item: only bag slots are looked at.
+function Trade:FindRaidCopy(item)
+	local BagTracker = PLC.Loot.BagTracker
+	if item.itemGUID then
+		return BagTracker:FindByGUID(item.itemGUID)
+	end
+	local itemID = itemIDFromItemString(item.itemString)
+	if not itemID then
+		return nil
+	end
+	local getNumSlots, getItemID = getContainerFns()
+	local foundBag, foundSlot
+	for bag = 0, NUM_BAG_SLOTS do
+		for slot = 1, getNumSlots(bag) or 0 do
+			if getItemID(bag, slot) == itemID and BagTracker:GetTradeStatus(bag, slot) ~= "bound" then
+				if foundBag then
+					return nil -- two it could be: not guessing
+				end
+				foundBag, foundSlot = bag, slot
+			end
+		end
+	end
+	return foundBag, foundSlot
+end
+
+-- Wires UI/TradeFrame.lua's one-click "Disenchant" button for a specific item: /cast Disenchant,
+-- then /use on the exact bag slot of the raid's copy (FindRaidCopy), the way a hand-written
+-- disenchant macro names its slot. Through a macro because casting a spell has to go through
+-- Blizzard's own engine (UI/Widgets/Button.lua:createActionButton). Re-applied on every UI refresh,
+-- since DataTable recycles row widgets across different items, and again right as the button is
+-- clicked (PreClick), so a copy moved in the bags a moment ago is still found. With no copy that's
+-- surely the raid's, the button does nothing and says why. In combat a secure button can't be
+-- changed, so every button is emptied as combat starts (disableForCombat) and can't run on a slot
+-- that changed during the fight.
+local disenchantButtons = setmetatable({}, { __mode = "k" }) -- [button] = true
+
 function Trade:ConfigureDisenchantButton(button, idx)
 	if InCombatLockdown() then
 		return
 	end
+	button.itemIdx = idx
+	if not disenchantButtons[button] then
+		disenchantButtons[button] = true
+		button:HookScript("PreClick", function(self)
+			if self.itemIdx and not InCombatLockdown() then
+				Trade:ConfigureDisenchantButton(self, self.itemIdx)
+			end
+		end)
+		button:HookScript("PostClick", function(self)
+			if self.noCopy and not InCombatLockdown() then
+				print(L["CHAT_PREFIX"] .. string.format(L["TRADE_DISENCHANT_UNSURE"], self.noCopy))
+			end
+		end)
+	end
 	local item = PLC.Session.items[idx]
-	local itemID = item and itemIDFromItemString(item.itemString)
 	-- A preview item doesn't exist, and a real copy in the bags must not get disenchanted in its place.
-	if not itemID or PLC.Session.preview then
+	if not item or PLC.Session.preview then
+		button.noCopy = nil
 		button:SetAttribute("macrotext", "")
 		return
 	end
+	local bag, slot = self:FindRaidCopy(item)
+	if not bag then
+		button.noCopy = item.link or "?"
+		button:SetAttribute("macrotext", "")
+		return
+	end
+	button.noCopy = nil
 	-- /cast takes the spell's name in the client's language.
-	button:SetAttribute("macrotext", "/cast " .. C_Spell.GetSpellName(DISENCHANT_SPELL) .. "\n/use item:" .. itemID)
+	button:SetAttribute("macrotext", "/cast " .. C_Spell.GetSpellName(DISENCHANT_SPELL) .. "\n/use " .. bag .. " " .. slot)
 end
+
+-- Combat is about to lock secure buttons: a slot named now could hold something else by the time
+-- the button is clicked in the fight. This event still comes before the lock.
+PLC.Events:RegisterHandler("PLAYER_REGEN_DISABLED", function()
+	for button in pairs(disenchantButtons) do
+		button:SetAttribute("macrotext", "")
+	end
+end)
 
 -- Scans every bag for the first stack of a given item ID -- used by the self-disenchant watcher
 -- (onBagUpdate below) to confirm the item actually left. Trades use findTradableStack instead.
@@ -435,10 +496,18 @@ local function onBagUpdate()
 	local myGuid = UnitGUID("player")
 	for idx, item in pairs(PLC.Session.items) do
 		if item.awarded == myGuid and not item.traded then
-			local itemID = itemIDFromItemString(item.itemString)
-			local bag = Trade:FindBagSlot(itemID)
-			if not bag and not isItemEquipped(itemID) then
-				PLC.Session:MarkItemTraded(idx)
+			if item.itemGUID then
+				-- The tracked copy is gone: disenchanted. Another copy of the same item, the master
+				-- looter's own, doesn't keep the row open.
+				if not PLC.Loot.BagTracker:FindByGUID(item.itemGUID) then
+					PLC.Session:MarkItemTraded(idx)
+				end
+			else
+				local itemID = itemIDFromItemString(item.itemString)
+				local bag = Trade:FindBagSlot(itemID)
+				if not bag and not isItemEquipped(itemID) then
+					PLC.Session:MarkItemTraded(idx)
+				end
 			end
 		end
 	end

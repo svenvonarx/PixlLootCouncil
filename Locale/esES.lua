@@ -121,6 +121,7 @@ L["TRADETIME_REMINDER"] = "%s solo se puede comerciar %s más. Asígnalo y entr�
 L["BAGS_ITEM_GONE"] = "%s salió de tus bolsas sin haberse asignado, así que ya no está en la sesión de botín."
 L["BAGS_ITEM_LISTED_TWICE"] = "%s aparecía más veces de las que está en tus bolsas, así que la copia de más ya no está en la sesión de botín."
 L["TRADE_NO_TRADABLE"] = "No se encontró %s comerciable en tus bolsas. Arrástralo a mano a la ventana de comercio."
+L["TRADE_DISENCHANT_UNSURE"] = "No se puede saber qué %s de tus bolsas es el de la banda, así que el botón no hace nada. Desencántalo a mano."
 
 L["VOTINGFRAME_AWARD"] = "Asignar"
 L["VOTINGFRAME_DISENCHANT"] = "Desencantar"
