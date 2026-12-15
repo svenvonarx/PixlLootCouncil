@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 - **Award now, for items running out of trade time.** Once an item has 20 minutes or less to trade,
   the Loot Session window shows **Award now** next to Banking. Pick who gets it (Award, Disenchant or
