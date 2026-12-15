@@ -624,6 +624,23 @@ check("W4", not as(holder, function() return holder.Session:ReAward(1, cy.guid, 
 as(holder, function() holder.Session:MarkItemTraded(1) end)
 check("W5", not as(holder, function() return holder.Session:ReAward(1, di.guid, "award") end), "once it's handed over it stays where it is")
 
+-- Award now ------------------------------------------------------------------------------------------------------
+-- One item awarded on its own while the review goes on.
+reset()
+startSession(3)
+advance(2)
+award(1, ana)
+as(holder, function() holder.Session:AwardNow(1) end)
+advance(2)
+check("A1", everyone(function(r) return r.Session.items[1].awarded == ana.guid and r.Session.state == "active" end),
+	"everyone sees it awarded, and the session goes on")
+check("A2", not ana.Session.items[2].awarded and holder.Session.state == "active", "the other items are still to decide")
+check("A3", not as(cy, function() return cy.Session:AwardNow(2) end), "only the holder can")
+award(2, bo); awardAll()
+advance(3)
+check("A4", everyone(function(r) return r.Session.items[2].awarded == bo.guid and r.Session.items[1].awarded == ana.guid end),
+	"Award All then does the rest, and the earlier award stays")
+
 -- What it costs ------------------------------------------------------------------------------------------------
 check("D25", holder.PLC.db.profile.sessionHeartbeatSeconds == 10, "heartbeats every 10 seconds by default, so a repair takes about 20")
 

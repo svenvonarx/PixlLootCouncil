@@ -37,6 +37,7 @@ local detailRemoveButton
 local detailVoteCountText
 local detailDisenchantButton
 local detailBankButton
+local detailAwardNowButton -- awards the shown item on its own when its trade time runs low
 local detailContainer
 local detailNotice
 local votingPanel
@@ -46,6 +47,7 @@ local awardAllButton
 local removeAllButton
 local selectedIdx -- which session item's response grid is currently shown in the detail area
 local refresh -- forward-declared: onRemoveClick (defined before it) calls it
+local updateAwardNow -- forward-declared: the ticker (defined before it) calls it
 local showDetailFor -- forward-declared: iconColumn's OnClick (defined before it) calls it
 local lookingBackIdx -- the item the user clicked, kept selected even once it's awarded
 local tickerHandle
@@ -79,6 +81,9 @@ local function startTicker()
 		local item = selectedIdx and PLC.Session.items[selectedIdx]
 		if item and detailItemLabel then
 			setDetailLabel(item)
+			if detailAwardNowButton and updateAwardNow(item) then
+				showDetailFor(selectedIdx) -- the row's layout changes with it
+			end
 		end
 	end, 1)
 end
@@ -445,7 +450,9 @@ end
 --   nil        nothing, the whole row
 local function layoutDetailHeader(rowContent)
 	detailVoteCountText:ClearAllPoints()
-	if rowContent == "buttons" then
+	if rowContent == "buttons" and detailAwardNowButton:IsShown() then
+		detailVoteCountText:SetPoint("RIGHT", detailAwardNowButton, "LEFT", -10, 0)
+	elseif rowContent == "buttons" then
 		detailVoteCountText:SetPoint("RIGHT", detailBankButton, "LEFT", -10, 0)
 	else
 		detailVoteCountText:SetPoint("RIGHT", detailDisenchantButton, "RIGHT", 0, 0)
@@ -460,6 +467,26 @@ local function layoutDetailHeader(rowContent)
 	else
 		detailItemHover:SetPoint("RIGHT", detailDisenchantButton, "RIGHT")
 	end
+end
+
+-- Award now: for the holder, on an item still to decide in the running pass, once its trade time is
+-- running out (Loot/BagTracker.lua's LOW_TRADE_SECONDS). Checked every second by the ticker too, so
+-- it appears as the time drops. Returns whether that changed.
+local function wantsAwardNow(item)
+	if not item or item.awarded or PLC.Session.state ~= "active" or not PLC.Session:IsHolder() then
+		return false
+	end
+	local left = PLC.Loot.BagTracker:SecondsLeft(item)
+	return left ~= nil and left > 0 and left <= PLC.Loot.BagTracker.LOW_TRADE_SECONDS
+end
+
+function updateAwardNow(item)
+	local want = wantsAwardNow(item)
+	if want == detailAwardNowButton:IsShown() then
+		return false
+	end
+	detailAwardNowButton:SetShown(want)
+	return true
 end
 
 -- An item picked on purpose, by clicking its icon: an awarded one stays selected, to look back at
@@ -486,6 +513,7 @@ function showDetailFor(idx)
 		detailRemoveButton:Hide()
 		detailDisenchantButton:Hide()
 		detailBankButton:Hide()
+		detailAwardNowButton:Hide()
 		detailVoteCountText:Hide()
 		detailContainer:Hide()
 		layoutDetailHeader(nil)
@@ -504,6 +532,7 @@ function showDetailFor(idx)
 		local buttons = (active and isHolder and not decided) or reaward
 		detailDisenchantButton:SetShown(buttons)
 		detailBankButton:SetShown(buttons)
+		updateAwardNow(item)
 		layoutDetailHeader((buttons and "buttons") or (active and "count") or (canRemove and "remove") or nil)
 		detailVoteCountText:SetShown(active or buttons)
 		detailContainer:Show()
@@ -514,6 +543,7 @@ function showDetailFor(idx)
 		detailRemoveButton:Hide()
 		detailDisenchantButton:Hide()
 		detailBankButton:Hide()
+		detailAwardNowButton:Hide()
 		detailVoteCountText:Hide()
 		detailContainer:Hide()
 		layoutDetailHeader(nil)
@@ -954,6 +984,37 @@ local function ensureFrame()
 	detailDisenchantButton = ButtonWidget.createButton(detailArea, L["VOTINGFRAME_DISENCHANT"], 78)
 	detailBankButton = ButtonWidget.createButton(detailArea, L["VOTINGFRAME_BANKING"], 62)
 	detailBankButton:SetPoint("RIGHT", detailDisenchantButton, "LEFT", -4, 0)
+
+	-- Award now: this one item, without waiting for Award All, once its trade time runs low. It
+	-- needs a pick first (Award on a row, Disenchant or Banking), and says so otherwise.
+	detailAwardNowButton = ButtonWidget.createButton(detailArea, L["SESSIONFRAME_AWARD_NOW"], 92)
+	detailAwardNowButton:SetPoint("RIGHT", detailBankButton, "LEFT", -4, 0)
+	detailAwardNowButton.label:SetTextColor(Primitives.color("warning"))
+	detailAwardNowButton:Hide()
+	detailAwardNowButton:SetScript("OnClick", function()
+		local item = selectedIdx and PLC.Session.items[selectedIdx]
+		if not item then
+			return
+		end
+		if not item.preAwardGuid then
+			print(L["CHAT_PREFIX"] .. L["SESSIONFRAME_AWARD_NOW_PICK"])
+			return
+		end
+		if PLC.Session:AwardNow(selectedIdx) then
+			-- On to the next item still to decide (refresh picks it), not staying on this one.
+			selectedIdx, lookingBackIdx = nil, nil
+			refresh()
+		end
+	end)
+	detailAwardNowButton:HookScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_TOP")
+		GameTooltip:SetText(L["SESSIONFRAME_AWARD_NOW"])
+		GameTooltip:AddLine(L["TIP_AWARD_NOW"], 1, 1, 1, true)
+		GameTooltip:Show()
+	end)
+	detailAwardNowButton:HookScript("OnLeave", function()
+		GameTooltip:Hide()
+	end)
 
 	detailVoteCountText = Primitives.createText(detailArea, "", 11, "dim")
 

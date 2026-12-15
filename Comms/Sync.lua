@@ -26,7 +26,8 @@ function Sync:BeginBatch()
 end
 
 -- onSent(): once everything, the history included, has gone out to the raid.
-function Sync:FlushBatch(sessionId, onSent)
+-- partial: an award made on its own while the review goes on (Session:AwardNow).
+function Sync:FlushBatch(sessionId, onSent, partial)
 	local pending = batch
 	batch = nil
 	if not pending or (not next(pending.awards) and not next(pending.history)) then
@@ -43,7 +44,7 @@ function Sync:FlushBatch(sessionId, onSent)
 			onSent()
 		end
 	end
-	Protocol:Send("awards", { sessionId = sessionId, awards = pending.awards }, ch, nil, nil, partSent)
+	Protocol:Send("awards", { sessionId = sessionId, awards = pending.awards, partial = partial or nil }, ch, nil, nil, partSent)
 	if next(pending.history) then
 		Protocol:Send("history_share", { entries = pending.history, quiet = true }, ch, nil, nil, partSent)
 	end
@@ -327,8 +328,10 @@ Protocol:RegisterHandler("awards", function(data)
 	for _, history in ipairs(type(data.history) == "table" and data.history or {}) do
 		PLC.History:OnHistoryReceived(history)
 	end
-	-- Who got what, for everyone, whether they got anything or not.
-	if any and data.sessionId == PLC.Session.sessionId and PLC.UI and PLC.UI.TradeFrame and PLC.UI.TradeFrame.Open then
+	-- Who got what, for everyone, whether they got anything or not. Not for an award made on its own
+	-- while the review goes on (partial): raiders are still answering, and only the winner needs the
+	-- window then, which OnAwardReceived opens for them.
+	if any and not data.partial and data.sessionId == PLC.Session.sessionId and PLC.UI and PLC.UI.TradeFrame and PLC.UI.TradeFrame.Open then
 		PLC.UI.TradeFrame:Open()
 	end
 end)

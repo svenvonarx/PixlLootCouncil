@@ -19,6 +19,9 @@ PLC.Loot.BagTracker = BagTracker
 -- copies of the same oil are three separate entries with their own timers.
 
 local REMINDER_THRESHOLDS = { 1200, 300 } -- RC warns at 20 min; a final nudge at 5
+-- Trade time this low counts as running out: the first reminder, and where the Loot Session window
+-- offers to award an item on its own (UI/SessionFrame.lua's Award now).
+BagTracker.LOW_TRADE_SECONDS = REMINDER_THRESHOLDS[1]
 local REFRESH_SECONDS = 30
 BagTracker.TRADE_WINDOW_SECONDS = 7200 -- soulbound raid loot stays tradable for 2 hours
 

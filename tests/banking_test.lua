@@ -769,5 +769,44 @@ Session:RemoveAllItems()
 Session.CanManage = canManage
 check("K4", Session.items[1] and not Session.items[2], "Remove All clears what's finished, and keeps what's still to hand over")
 
+-- Award now --------------------------------------------------------------------------------------------------
+-- An item whose trade time runs out can be awarded on its own, without waiting for Award All.
+session()
+local left = { [1] = 13 * 60, [2] = 90 * 60 }
+PLC.Loot.BagTracker.LOW_TRADE_SECONDS = 1200
+PLC.Loot.BagTracker.SecondsLeft = function(_, item) return left[item.idx] end
+SessionFrame:Open()
+local awardNow = findUpvalue(PLC.UI.SessionFrame.Open, "detailAwardNowButton")
+local select = SessionFrame.SelectItem
+select(SessionFrame, 2)
+check("N1", awardNow and not awardNow.shown, "an item with plenty of trade time has no Award now")
+select(SessionFrame, 1)
+check("N2", awardNow.shown, "one with 13 minutes left does")
+for k in pairs(chat) do chat[k] = nil end
+for k in pairs(sent) do sent[k] = nil end
+awardNow.scripts.OnClick()
+check("N3", not Session.items[1].awarded, "with nothing staged yet it doesn't award anything")
+Session:SetPreAward(1, MULE, "award")
+for k in pairs(sent) do sent[k] = nil end
+windows.trades = nil
+local announced
+local realAnnounce = PLC.Loot.Announce.AnnounceAwards
+PLC.Loot.Announce.AnnounceAwards = function(_, count) announced = count end
+awardNow.scripts.OnClick()
+PLC.Loot.Announce.AnnounceAwards = realAnnounce
+check("N4", Session.items[1].awarded == MULE and Session.state == "active", "staged, it awards that item now, and the review goes on")
+check("N5", not Session.items[2].awarded, "the rest waits for Award All")
+local flushed
+for _, message in ipairs(sent) do if message.command == "FlushBatch" then flushed = message end end
+check("N6", flushed and flushed[3] == true, "sent as an award on its own, so raiders aren't interrupted by Loot Trades")
+check("N7", announced == 1 and windows.trades == 1, "one line in raid chat, and Loot Trades opens to hand it over")
+check("N8", panel.currentIdx == 2, "and it moves on to the next item")
+left[2] = 30
+select(SessionFrame, 2)
+Session.state = "ended"
+SessionFrame:OnSessionUpdated()
+check("N9", not awardNow.shown, "only in a running review")
+PLC.Loot.BagTracker.SecondsLeft, PLC.Loot.BagTracker.LOW_TRADE_SECONDS = nil, nil
+
 out(string.format("\n%d passed, %d failed", passed, failed))
 os.exit(failed == 0 and 0 or 1)

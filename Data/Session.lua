@@ -1082,6 +1082,34 @@ function Session:AwardAllPreAwarded()
 	self:End()
 end
 
+-- Awards one staged item right away, without waiting for Award All: its trade time is running out
+-- (UI/SessionFrame.lua offers it then). The review goes on for everything else. Same path as Award
+-- All, so the raid hears of it the same way: one small message, one line in raid chat, the history.
+function Session:AwardNow(idx)
+	local item = self.items[idx]
+	if not self:IsHolder() or not item or item.awarded or not item.preAwardGuid then
+		return false
+	end
+	PLC.Comms.Sync:BeginBatch()
+	local ok, result = pcall(self.AwardBaggedItem, self, idx, item.preAwardGuid, item.preAwardReason)
+	local awarded = ok and result
+	PLC.Comms.Sync:FlushBatch(self.sessionId, awarded and not self.preview and function()
+		print(L["CHAT_PREFIX"] .. string.format(L["SESSION_AWARDS_SENT"], 1))
+	end or nil, true)
+	if not ok then
+		error(result, 0)
+	end
+	if not awarded then
+		return false
+	end
+	PLC.Loot.Announce:AnnounceAwards(1)
+	-- To hand it over now: what Loot Trades is for.
+	if not item.traded and PLC.UI and PLC.UI.TradeFrame and PLC.UI.TradeFrame.Open then
+		PLC.UI.TradeFrame:Open()
+	end
+	return true
+end
+
 -- A practice session sets the real state aside; a real one ends any practice run in progress.
 local function matchPreviewState(preview)
 	if preview then
