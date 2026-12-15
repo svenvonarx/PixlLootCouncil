@@ -791,6 +791,15 @@ section needs the real thing: a master looter running RCLootCouncil, and you wit
   `/plc share`, `/plc share 2026/11/05` and `/plc share nonsense` (explains the date). A player who
   awarded nothing sees "no awards of your own". Share again: the others get nothing new.
 
+### 2.31 Award now (1.0.2)
+`luajit tests/banking_test.lua` and `delivery_test.lua` check the rules. In game, as master looter:
+- **Shows up:** in a session, select an item with more than 20 minutes to trade: no Award now. One
+  with 20 or less (watch one cross 20:00): Award now appears left of Banking, in red.
+- **Pick first:** click it with nothing staged: chat says to pick who gets it first.
+- **Awards it:** stage it to a raider, Award now: raid chat gets one line, your Loot Trades opens with
+  it, the window moves on to the next item, and the session keeps running. The raider who won gets
+  Loot Trades; the others keep answering with no window popping up. Award All later does the rest.
+
 ### 2.30 Safe Disenchant, changing and re-awarding after the award (1.0.1)
 `luajit tests/disenchant_test.lua`, `delivery_test.lua`, `banking_test.lua` and
 `history_import_test.lua` check the rules. In game, as master looter and Enchanter:

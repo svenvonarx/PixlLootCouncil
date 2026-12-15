@@ -61,6 +61,8 @@ arrive.
   someone who hasn't, so an item goes into the history as BiS instead of the Upgrade they clicked.
   A star marks a changed answer, and hovering it says who changed it. The master looter can still
   do it after the award: the history entry is corrected for everyone.
+- **Award now.** When an item's trade time drops to 20 minutes, an **Award now** button appears next to
+  Banking: it awards that one item at once, while the review goes on for the rest.
 - **Re-award.** Awarded to the wrong person? Until the item is handed over, the master looter can
   click Award on another row (or Disenchant or Banking). After a confirmation the raid is told, the
   history is corrected, and Loot Trades lists it for the new winner.

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Award now, for items running out of trade time.** Once an item has 20 minutes or less to trade,
+  the Loot Session window shows **Award now** next to Banking. Pick who gets it (Award, Disenchant or
+  Banking), then Award now: that one item is awarded at once, with one line in raid chat and Loot
+  Trades opening to hand it over, while the review goes on for everything else. Raiders still
+  answering aren't interrupted; only the winner's Loot Trades opens.
+
 ## 1.0.1
 
 A safe one-click Disenchant, and corrections after an award. Everyone in the raid should update.
